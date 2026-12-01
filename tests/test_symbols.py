@@ -1,4 +1,4 @@
-from agentsnap.symbols import MODULE, changed_symbols, is_python
+from agentlanes.symbols import MODULE, changed_symbols, is_python
 
 from .conftest import SAMPLE
 

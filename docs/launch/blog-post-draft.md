@@ -12,7 +12,7 @@ The standard fix is one `git worktree` per agent. It works, but every worktree
 is a full checkout and needs its own dependency install and build. Ten agents
 means ten `npm install`s. And at the end, you are the one merging ten branches.
 
-We built **agentsnap** to make parallel agents cheap and safe on a single
+We built **agentlanes** to make parallel agents cheap and safe on a single
 machine.
 
 ## The idea: treat agents like database transactions
@@ -26,27 +26,27 @@ Databases solved it decades ago with *optimistic concurrency control*:
   underneath it;
 - the first one to commit wins; the others retry on the new state.
 
-agentsnap does exactly that, with files.
+agentlanes does exactly that, with files.
 
 ## 1. Snapshots in milliseconds
 
-`agentsnap new fix-login` gives the agent a full copy of your repo, made with
+`agentlanes new fix-login` gives the agent a full copy of your repo, made with
 the filesystem's copy-on-write cloning (APFS on macOS, reflinks on btrfs/XFS on
 Linux). No data is copied until someone writes to a file. Your `node_modules`
 comes along for free, so the agent does not reinstall anything.
 
 On our test repo (109 MiB, 5,000 files, 10 agents):
 
-| | agentsnap | git worktree + copying the build cache |
+| | agentlanes | git worktree + copying the build cache |
 |---|---|---|
 | time per agent | 54 ms | 634 ms |
 | disk for 10 agents | 22 MiB | 1.1 GiB |
 
 ## 2. Know who touched what, before merging
 
-agentsnap compares each agent's tree with the snapshot it started from, using
+agentlanes compares each agent's tree with the snapshot it started from, using
 the same trick as git's index (check `stat` first, hash only what looks
-changed). `agentsnap conflicts` then tells you, *before* anything is merged:
+changed). `agentlanes conflicts` then tells you, *before* anything is merged:
 
 ```
 CONFLICT  write-write src/app.py: changed by closer, greeter
@@ -60,7 +60,7 @@ changed, you get a warning, even though the two never wrote the same file.
 
 ## 3. Merges that cannot lose work
 
-`agentsnap merge` is all-or-nothing. It takes a lock, checks that every file it
+`agentlanes merge` is all-or-nothing. It takes a lock, checks that every file it
 is about to write still holds the version the agent started from, and writes
 them all under an undo journal. If the process crashes half-way, the next
 command rolls it back. If someone else got there first, you pick a policy:
@@ -72,25 +72,25 @@ command rolls it back. If someone else got there first, you pick a policy:
 
 The part we like most is `--check`. Two agents can make changes that never
 touch the same file and still break each other: one renames a function, the
-other adds a new call to the old name. With `--check "pytest -q"`, agentsnap
+other adds a new call to the old name. With `--check "pytest -q"`, agentlanes
 builds the merged result in a scratch snapshot, runs your tests there, and
 refuses the merge if they fail. Your real repo never sees the broken state.
 
 ## Works with the agent you already use
 
-agentsnap ships an MCP server, so Claude Code, Cursor, Codex or any other MCP
+agentlanes ships an MCP server, so Claude Code, Cursor, Codex or any other MCP
 client can create a workspace, check conflicts and merge on their own:
 
 ```bash
-claude mcp add agentsnap -- agentsnap-mcp --repo "$(pwd)"
+claude mcp add agentlanes -- agentlanes-mcp --repo "$(pwd)"
 ```
 
-Or drive it from the shell: `agentsnap run fix-login -- claude -p "fix the login bug"`.
+Or drive it from the shell: `agentlanes run fix-login -- claude -p "fix the login bug"`.
 
 ## Try it
 
 ```bash
-git clone https://github.com/PremSundarB/agentsnap && cd agentsnap
+git clone https://github.com/PremSundarB/agentlanes && cd agentlanes
 pip install -e '.[mcp]'
 ./examples/demo.sh
 ```
@@ -101,6 +101,5 @@ from people running several agents on real projects. Tell us what broke.
 
 ---
 
-*Before publishing:* replace `OWNER`, settle the package name (the PyPI name
-`agentsnap` is taken), re-run the benchmark on the release build, and add a
-link to the demo video.
+*Before publishing:* replace `OWNER`, re-run the benchmark on the release
+build, and add a link to the demo video.

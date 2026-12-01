@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from agentsnap.merge import Policy, merge_workspace
+from agentlanes.merge import Policy, merge_workspace
 
 from .conftest import SAMPLE, read, write
 
@@ -180,7 +180,7 @@ def test_unknown_policy(store):
 
 
 def test_commit(git_repo):
-    from agentsnap.workspace import Store
+    from agentlanes.workspace import Store
 
     store = Store(git_repo)
     ws = store.create("a")
@@ -200,7 +200,7 @@ def test_commit(git_repo):
 
 
 def test_commit_with_untracked_deletion_does_not_fail(git_repo):
-    from agentsnap.workspace import Store
+    from agentlanes.workspace import Store
 
     write(git_repo, "scratch.txt", "untracked\n")
     store = Store(git_repo)
@@ -279,9 +279,9 @@ def test_check_sees_merged_result_not_just_workspace(store, repo):
 
 
 def test_check_from_config_and_timeout(repo):
-    from agentsnap.workspace import Store
+    from agentlanes.workspace import Store
 
-    write(repo, ".agentsnap/config.json", '{"merge_check": "sleep 5", "merge_check_timeout": 0.5}')
+    write(repo, ".agentlanes/config.json", '{"merge_check": "sleep 5", "merge_check_timeout": 0.5}')
     store = Store(repo)
     ws = store.create("a")
     write(ws.tree, "x.txt", "x\n")

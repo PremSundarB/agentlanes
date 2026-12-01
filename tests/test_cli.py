@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from agentsnap.cli import main
+from agentlanes.cli import main
 
 from .conftest import read, write
 
@@ -110,7 +110,7 @@ def test_run_inside_workspace(cli, store):
         "--",
         sys.executable,
         "-c",
-        "import os; open('from_agent.txt','w').write(os.environ['AGENTSNAP_WORKSPACE'])",
+        "import os; open('from_agent.txt','w').write(os.environ['AGENTLANES_WORKSPACE'])",
     )
     assert rc == 0
     assert read(store.get("a").tree, "from_agent.txt") == "a"
@@ -149,7 +149,7 @@ def test_python_m_entrypoint(repo):
     import subprocess
 
     out = subprocess.run(
-        [sys.executable, "-m", "agentsnap", "-C", str(repo), "list"], capture_output=True, text=True
+        [sys.executable, "-m", "agentlanes", "-C", str(repo), "list"], capture_output=True, text=True
     )
     assert out.returncode == 0 and "no workspaces" in out.stdout
 

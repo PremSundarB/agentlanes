@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentsnap"
+name = "agentlanes"
 dynamic = ["version"]
 description = "Run many coding agents on one repo: copy-on-write workspaces, conflict detection and safe merges."
 readme = "README.md"
@@ -28,14 +28,14 @@ mcp = ["mcp>=1.2"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-agentsnap = "agentsnap.cli:main"
-agentsnap-mcp = "agentsnap.mcp_server:main"
+agentlanes = "agentlanes.cli:main"
+agentlanes-mcp = "agentlanes.mcp_server:main"
 
 [tool.hatch.version]
-path = "src/agentsnap/__init__.py"
+path = "src/agentlanes/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentsnap"]
+packages = ["src/agentlanes"]
 
 [tool.hatch.build.targets.sdist]
 exclude = ["docs/proposal", ".github"]

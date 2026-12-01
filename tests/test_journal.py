@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from agentsnap import journal, merge
-from agentsnap.merge import merge_workspace
+from agentlanes import journal, merge
+from agentlanes.merge import merge_workspace
 
 from .conftest import SAMPLE, read, write
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from agentsnap.workspace import Store
+from agentlanes.workspace import Store
 
 SAMPLE = {
     "README.md": "# demo\n",
@@ -46,7 +46,7 @@ def write(root: Path, rel: str, text: str) -> Path:
 
 def contents(root: Path, ignore=None) -> dict[str, str]:
     """Path -> content hash for every tracked file under root."""
-    from agentsnap.tracking import DEFAULT_IGNORES, build_manifest, hash_path
+    from agentlanes.tracking import DEFAULT_IGNORES, build_manifest, hash_path
 
     return {
         p: hash_path(root, p) for p in build_manifest(root, DEFAULT_IGNORES if ignore is None else ignore)
@@ -60,7 +60,7 @@ def read(root: Path, rel: str) -> str:
 @pytest.fixture(autouse=True)
 def _fresh_snapshot_state(monkeypatch):
     """Tests that simulate a failing method must not affect later tests."""
-    from agentsnap import snapshot
+    from agentlanes import snapshot
 
     monkeypatch.setattr(snapshot, "_failed", set())
 

@@ -5,7 +5,7 @@ import pytest
 
 pytest.importorskip("mcp")
 
-from agentsnap.mcp_server import build_server  # noqa: E402
+from agentlanes.mcp_server import build_server  # noqa: E402
 
 from .conftest import read, write  # noqa: E402
 
@@ -137,7 +137,7 @@ def test_agent_cannot_approve_its_own_resolution(repo):
 
 
 def test_configured_check_applies_to_mcp_merges(repo):
-    write(repo, ".agentsnap/config.json", '{"merge_check": "exit 1"}')
+    write(repo, ".agentlanes/config.json", '{"merge_check": "exit 1"}')
     s = build_server(repo)
     call(s, "create_workspace", name="a")
     call(s, "write_file", workspace="a", path="x.txt", content="x")

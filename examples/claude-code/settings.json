@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "agentsnap record-read"
+            "command": "agentlanes record-read"
           }
         ]
       }

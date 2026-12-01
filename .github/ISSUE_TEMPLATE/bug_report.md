@@ -9,10 +9,10 @@ labels: bug
 **What you expected**
 
 **How to reproduce**
-Commands you ran (`agentsnap ...`) or MCP tool calls, and their output.
+Commands you ran (`agentlanes ...`) or MCP tool calls, and their output.
 
 **Environment**
 - OS and filesystem (e.g. macOS 15 / APFS, Ubuntu 24.04 / ext4):
-- `agentsnap --version`:
+- `agentlanes --version`:
 - Python version:
 - Agent (Claude Code, Cursor, Codex, ...):

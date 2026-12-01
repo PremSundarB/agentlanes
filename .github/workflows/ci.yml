@@ -59,7 +59,7 @@ jobs:
           sudo mount -o loop /tmp/xfs.img /mnt/xfs
           sudo chown "$USER" /mnt/xfs
       - run: pip install -e ".[dev,mcp]"
-      - run: agentsnap -C /mnt/xfs doctor | tee /tmp/doctor.txt && grep -q "reflink (copy-on-write)" /tmp/doctor.txt
+      - run: agentlanes -C /mnt/xfs doctor | tee /tmp/doctor.txt && grep -q "reflink (copy-on-write)" /tmp/doctor.txt
       - run: TMPDIR=/mnt/xfs pytest -v
       - run: python benchmarks/bench_workspaces.py --dir /mnt/xfs --agents 5 --src-files 300 --cache-files 300 --skip-copy
 

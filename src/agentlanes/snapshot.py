@@ -17,7 +17,7 @@ the cheapest method the platform supports and fall back if it fails:
 A method that fails on a device is remembered for the life of the process,
 so later snapshots on the same filesystem skip straight to one that works.
 
-Set ``AGENTSNAP_SNAPSHOT_METHOD`` to force one method (handy in tests and
+Set ``AGENTLANES_SNAPSHOT_METHOD`` to force one method (handy in tests and
 benchmarks).
 """
 
@@ -32,7 +32,7 @@ import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-METHOD_ENV = "AGENTSNAP_SNAPSHOT_METHOD"
+METHOD_ENV = "AGENTLANES_SNAPSHOT_METHOD"
 
 # From <sys/clonefile.h>: clone a symlink itself instead of its target.
 _CLONE_NOFOLLOW = 0x0001
@@ -117,9 +117,9 @@ def probe_methods(directory: Path) -> list[str]:
     import tempfile
 
     works = []
-    with tempfile.TemporaryDirectory(prefix=".agentsnap-probe-", dir=directory) as tmp:
+    with tempfile.TemporaryDirectory(prefix=".agentlanes-probe-", dir=directory) as tmp:
         src = Path(tmp) / "probe"
-        src.write_bytes(b"agentsnap probe\n")
+        src.write_bytes(b"agentlanes probe\n")
         for i, m in enumerate(available_methods()):
             try:
                 _CLONERS[m](src, Path(tmp) / f"out{i}")
@@ -143,7 +143,7 @@ def create_snapshot(
     """Snapshot the directory ``src`` into the new directory ``dst``.
 
     Top-level entries of ``src`` whose names are in ``exclude`` are skipped
-    (for example ``.git`` and the agentsnap state directory, which lives
+    (for example ``.git`` and the agentlanes state directory, which lives
     inside the repo). Returns the name of the method that succeeded.
     """
     src, dst = Path(src), Path(dst)

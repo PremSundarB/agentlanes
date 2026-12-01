@@ -1,17 +1,17 @@
-"""MCP server exposing agentsnap to coding agents.
+"""MCP server exposing agentlanes to coding agents.
 
 Area owner: MCP server (Prem).
 
 Any MCP client (Claude Code, Cursor, Codex, ...) can use it with no changes
 to the client. Register it with Claude Code, for example::
 
-    claude mcp add agentsnap -- agentsnap-mcp --repo /path/to/repo
+    claude mcp add agentlanes -- agentlanes-mcp --repo /path/to/repo
 
 Typical agent flow:
 
 1. ``create_workspace("fix-login")``: returns a directory to work in.
 2. Edit files under that directory with the agent's normal tools. Reading
-   through ``read_file`` (or a read hook) lets agentsnap warn about stale reads.
+   through ``read_file`` (or a read hook) lets agentlanes warn about stale reads.
 3. ``check_conflicts()`` then ``merge_workspace("fix-login")``.
 
 Requires the optional MCP SDK (``pip install mcp``, or install this package with the ``[mcp]`` extra).
@@ -31,20 +31,20 @@ from .merge import Policy, merge_workspace
 from .workspace import Store, Workspace, WorkspaceError, find_repo
 
 INSTRUCTIONS = """\
-agentsnap gives each agent its own copy-on-write snapshot of the repository so
+agentlanes gives each agent its own copy-on-write snapshot of the repository so
 several agents can work in parallel without overwriting each other.
 
 Before editing code, call create_workspace with a short task name and do ALL of
 your reads and edits inside the returned directory, never in the main repo.
 Git works inside the workspace but is private to it: your commits there are
-not merged. agentsnap merges the files you changed.
+not merged. agentlanes merges the files you changed.
 When done, call check_conflicts and then merge_workspace. If a merge reports
 conflicts, do not force it: either retry with policy "merge3", or use policy
 "rerun" to get a fresh snapshot with the other agents' changes and redo the
 task there, or ask the user.
 
 After a rerun, your next merge reports "awaiting_approval": a person must
-review it. Tell the user to run `agentsnap merge <name> --approve`; you cannot
+review it. Tell the user to run `agentlanes merge <name> --approve`; you cannot
 approve it yourself. If the user configured a merge check (for example the test
 suite), a merge whose check fails is not applied; read the check output and fix
 the problem in your workspace.
@@ -68,7 +68,7 @@ def _sdk():
 
         return FastMCP, ToolError
     except ImportError as exc:
-        raise SystemExit("agentsnap-mcp needs the MCP SDK: pip install mcp") from exc
+        raise SystemExit("agentlanes-mcp needs the MCP SDK: pip install mcp") from exc
 
 
 def _resolve_in(ws: Workspace, rel: str) -> Path:
@@ -84,9 +84,9 @@ def build_server(repo: Path):
     store = Store(repo)
     server_cls, tool_error = _sdk()
     try:
-        server = server_cls(name="agentsnap", instructions=INSTRUCTIONS, version=__version__)
+        server = server_cls(name="agentlanes", instructions=INSTRUCTIONS, version=__version__)
     except TypeError:  # older SDKs take no version
-        server = server_cls(name="agentsnap", instructions=INSTRUCTIONS)
+        server = server_cls(name="agentlanes", instructions=INSTRUCTIONS)
 
     def tool(**kwargs):
         """server.tool(), but expected errors reach the agent with their message."""
@@ -160,7 +160,7 @@ def build_server(repo: Path):
 
     @tool()
     def record_reads(workspace: str, paths: list[str]) -> str:
-        """Tell agentsnap which workspace files you read with your own tools."""
+        """Tell agentlanes which workspace files you read with your own tools."""
         ws = store.get(workspace)
         rels = [_resolve_in(ws, p).relative_to(ws.tree.resolve()).as_posix() for p in paths]
         ws.reads.record(rels)
@@ -180,7 +180,7 @@ def build_server(repo: Path):
         "force" (overwrite; only with the user's explicit approval).
 
         The result says whether it merged. If "awaiting_approval" is set, ask
-        the user to run `agentsnap merge <name> --approve`. If "check" shows a
+        the user to run `agentlanes merge <name> --approve`. If "check" shows a
         non-zero returncode, the user's merge check failed on the merged result.
         """
         return merge_workspace(store, name, policy=Policy(policy), dry_run=dry_run, commit=commit).to_dict()
@@ -200,18 +200,18 @@ def build_server(repo: Path):
         return f"dropped {name}"
 
     # Keep a handle for tests.
-    server.agentsnap_store = store  # type: ignore[attr-defined]
+    server.agentlanes_store = store  # type: ignore[attr-defined]
     return server
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="agentsnap-mcp", description="agentsnap MCP server (stdio)")
-    parser.add_argument("--repo", type=Path, default=None, help="repo root (default: $AGENTSNAP_REPO or cwd)")
+    parser = argparse.ArgumentParser(prog="agentlanes-mcp", description="agentlanes MCP server (stdio)")
+    parser.add_argument("--repo", type=Path, default=None, help="repo root ($AGENTLANES_REPO or cwd)")
     args = parser.parse_args(argv)
     repo = args.repo or (
-        Path(os.environ["AGENTSNAP_REPO"]) if "AGENTSNAP_REPO" in os.environ else find_repo()
+        Path(os.environ["AGENTLANES_REPO"]) if "AGENTLANES_REPO" in os.environ else find_repo()
     )
-    print(f"agentsnap MCP server for {repo}", file=sys.stderr)
+    print(f"agentlanes MCP server for {repo}", file=sys.stderr)
     build_server(repo).run()
 
 

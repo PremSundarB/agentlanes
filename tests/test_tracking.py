@@ -1,6 +1,6 @@
 import os
 
-from agentsnap.tracking import (
+from agentlanes.tracking import (
     ChangeSet,
     ReadLog,
     build_manifest,
@@ -150,7 +150,7 @@ def test_diff_trees_old_identical_signatures_are_not_hashed(tmp_path, monkeypatc
     t = write(tree, "f.txt", "same\n")
     _same_mtime(b, t)
 
-    import agentsnap.tracking as tracking
+    import agentlanes.tracking as tracking
 
     calls = []
     monkeypatch.setattr(tracking, "hash_file", lambda p: calls.append(p) or "x")

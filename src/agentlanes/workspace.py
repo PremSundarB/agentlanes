@@ -2,7 +2,7 @@
 
 On-disk layout (all inside the repo, so APFS/reflink clones stay on one volume)::
 
-    <repo>/.agentsnap/
+    <repo>/.agentlanes/
         .gitignore              # "*": git never sees our state
         config.json             # optional user settings
         lock                    # flock()ed while merging
@@ -45,7 +45,7 @@ try:  # POSIX only; Windows is not supported yet.
 except ImportError:  # pragma: no cover
     fcntl = None  # type: ignore[assignment]
 
-STATE_DIRNAME = ".agentsnap"
+STATE_DIRNAME = ".agentlanes"
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 # Never part of a snapshot. Everything else (including build caches such as
 # node_modules) is cloned so agents can build without reinstalling.
@@ -58,7 +58,7 @@ class WorkspaceError(Exception):
 
 @dataclass
 class Config:
-    """Settings from ``.agentsnap/config.json`` (all optional)::
+    """Settings from ``.agentlanes/config.json`` (all optional)::
 
     {
       "extra_ignore": ["generated"],      # more names never tracked or merged
@@ -176,7 +176,7 @@ class Workspace:
 def find_repo(start: Path | None = None) -> Path:
     """Find the repo root from ``start`` (default: cwd).
 
-    Prefers the nearest ancestor that already has a ``.agentsnap`` directory,
+    Prefers the nearest ancestor that already has a ``.agentlanes`` directory,
     so running a command from inside a workspace tree resolves to the real
     repo rather than to the snapshot. Otherwise uses the nearest ``.git``,
     and finally ``start`` itself.
@@ -207,7 +207,7 @@ class Store:
         self.ws_root.mkdir(parents=True, exist_ok=True)
         gi = self.root / ".gitignore"
         if not gi.exists():
-            gi.write_text("# agentsnap state; never commit\n*\n", encoding="utf-8")
+            gi.write_text("# agentlanes state; never commit\n*\n", encoding="utf-8")
 
     # -- workspaces ----------------------------------------------------
 
@@ -295,7 +295,7 @@ class Store:
         _check_name(name)
         wdir = self.ws_root / name
         if not (wdir / "meta.json").exists():
-            raise WorkspaceError(f"no workspace named {name!r} (see `agentsnap list`)")
+            raise WorkspaceError(f"no workspace named {name!r} (see `agentlanes list`)")
         return Workspace.load(wdir, self.config.ignore)
 
     def list(self) -> list[Workspace]:
@@ -374,7 +374,7 @@ class Store:
                     fcntl.flock(fh, fcntl.LOCK_UN)
 
 
-_NO_GIT = ".agentsnap-git-disabled-in-workspaces"
+_NO_GIT = ".agentlanes-git-disabled-in-workspaces"
 
 
 def _git(*args: str) -> None:

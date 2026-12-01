@@ -5,9 +5,9 @@ import subprocess
 
 import pytest
 
-from agentsnap.merge import merge_workspace
-from agentsnap.snapshot import probe_methods
-from agentsnap.workspace import Store
+from agentlanes.merge import merge_workspace
+from agentlanes.snapshot import probe_methods
+from agentlanes.workspace import Store
 
 from .conftest import read, write
 
@@ -78,7 +78,7 @@ def test_refresh_keeps_git_private(git_repo, method):
 
 
 def test_workspace_git_none_blocks_git(git_repo):
-    write(git_repo, ".agentsnap/config.json", '{"workspace_git": "none"}')
+    write(git_repo, ".agentlanes/config.json", '{"workspace_git": "none"}')
     store = Store(git_repo)
     ws = store.create("a")
     proc = git(ws.tree, "status", check=False)

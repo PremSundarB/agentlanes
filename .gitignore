@@ -12,8 +12,8 @@ venv/
 .coverage
 htmlcov/
 
-# agentsnap state (when dogfooding on this repo)
-.agentsnap/
+# agentlanes state (when dogfooding on this repo)
+.agentlanes/
 
 # OS / editors
 .DS_Store

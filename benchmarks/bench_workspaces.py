@@ -7,8 +7,8 @@ Measures the proposal's latency and storage metrics on a synthetic repo:
 
 and compares three ways of giving N agents their own copy:
 
-* ``agentsnap`` with the platform's best snapshot method (APFS clone/reflink)
-* ``agentsnap`` forced to plain copies (the fallback)
+* ``agentlanes`` with the platform's best snapshot method (APFS clone/reflink)
+* ``agentlanes`` forced to plain copies (the fallback)
 * ``git worktree add`` (today's recommended approach). Worktrees don't
   include untracked build caches like node_modules, so we also report the
   time it takes to copy that cache in, which is what a real
@@ -41,8 +41,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from agentsnap.snapshot import available_methods  # noqa: E402
-from agentsnap.workspace import Store  # noqa: E402
+from agentlanes.snapshot import available_methods  # noqa: E402
+from agentlanes.workspace import Store  # noqa: E402
 
 
 def make_repo(root: Path, src_files: int, src_kb: int, cache_files: int, cache_kb: int) -> int:
@@ -61,7 +61,7 @@ def make_repo(root: Path, src_files: int, src_kb: int, cache_files: int, cache_k
         data = rng(cache_kb * 1024)
         p.write_bytes(data)
         total += len(data)
-    (root / ".gitignore").write_text("node_modules/\n.agentsnap/\n")
+    (root / ".gitignore").write_text("node_modules/\n.agentlanes/\n")
     git = [
         "git",
         "-C",
@@ -116,7 +116,7 @@ def summarize(times_ms: list[float]) -> dict:
     }
 
 
-def bench_agentsnap(repo: Path, agents: int, method: str | None) -> dict:
+def bench_agentlanes(repo: Path, agents: int, method: str | None) -> dict:
     store = Store(repo)
     store.init()
     before = settled_free_bytes(repo)
@@ -185,7 +185,7 @@ def main() -> None:
     ap.add_argument("--json", type=Path, help="also write results as JSON")
     args = ap.parse_args()
 
-    scratch = Path(tempfile.mkdtemp(prefix="agentsnap-bench-", dir=args.dir))
+    scratch = Path(tempfile.mkdtemp(prefix="agentlanes-bench-", dir=args.dir))
     try:
         repo = scratch / "repo"
         repo.mkdir()
@@ -197,9 +197,9 @@ def main() -> None:
 
         runs = []
         best = available_methods()[0]
-        runs.append(("agentsnap", bench_agentsnap(repo, args.agents, None)))
+        runs.append(("agentlanes", bench_agentlanes(repo, args.agents, None)))
         if best != "copy" and not args.skip_copy:
-            runs.append(("agentsnap (copy)", bench_agentsnap(repo, args.agents, "copy")))
+            runs.append(("agentlanes (copy)", bench_agentlanes(repo, args.agents, "copy")))
         runs.append(("git worktree + cache", bench_worktree(repo, args.agents)))
 
         full_copies = size * args.agents

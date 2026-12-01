@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from agentsnap import snapshot
-from agentsnap.snapshot import SnapshotError, available_methods, clone_path, create_snapshot, probe_methods
+from agentlanes import snapshot
+from agentlanes.snapshot import SnapshotError, available_methods, clone_path, create_snapshot, probe_methods
 
 from .conftest import contents, read, write
 

@@ -1,5 +1,5 @@
-from agentsnap.conflicts import Conflict, check
-from agentsnap.merge import merge_workspace
+from agentlanes.conflicts import Conflict, check
+from agentlanes.merge import merge_workspace
 
 from .conftest import SAMPLE, write
 
