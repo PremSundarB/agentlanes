@@ -29,7 +29,7 @@ Two gates can stop an otherwise clean merge:
 
 * **Approval.** After ``rerun``, the workspace remembers which paths had
   conflicted. Its next merge waits until a person passes ``approve=True``
-  (``agentsnap merge NAME --approve``). The MCP server never approves.
+  (``agentlanes merge NAME --approve``). The MCP server never approves.
 * **Check.** With ``check="pytest -q"`` (or ``merge_check`` in the config),
   the merged result is first assembled in a scratch copy-on-write snapshot of
   the repo and the command runs there. The merge only lands if it exits 0.
@@ -192,7 +192,7 @@ def merge_workspace(
             ws.reads.clear()
             ws.save()
             if commit and result.applied:
-                msg = message or f"agentsnap: merge workspace {name}"
+                msg = message or f"agentlanes: merge workspace {name}"
                 result.commit, result.commit_error = _git_commit(store.repo, sorted(result.applied), msg)
 
     # refresh() takes the lock itself, so it must run after we release ours.
@@ -210,7 +210,7 @@ def _run_check(store: Store, ws: Workspace, plan: list[_Write], command: str, ti
         create_snapshot(store.repo, scratch, exclude=SNAPSHOT_EXCLUDES, method=ws.method)
         for w in _ordered(plan):
             _write_into(scratch, ws, w)
-        env = {**os.environ, "AGENTSNAP_CHECK": "1", "AGENTSNAP_WORKSPACE": ws.name}
+        env = {**os.environ, "AGENTLANES_CHECK": "1", "AGENTLANES_WORKSPACE": ws.name}
         try:
             proc = subprocess.run(
                 command,
@@ -225,7 +225,7 @@ def _run_check(store: Store, ws: Workspace, plan: list[_Write], command: str, ti
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout or ""
             out = out.decode(errors="replace") if isinstance(out, bytes) else out
-            code, output = -1, out + f"\n[agentsnap] check timed out after {timeout} s"
+            code, output = -1, out + f"\n[agentlanes] check timed out after {timeout} s"
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     return {"command": command, "returncode": code, "output": output[-CHECK_OUTPUT_LIMIT:]}
@@ -344,7 +344,7 @@ def _sync_workspace(store: Store, ws: Workspace, w: _Write) -> None:
 
 def _atomic_copy(src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_name(f".{dst.name}.agentsnap-tmp")
+    tmp = dst.with_name(f".{dst.name}.agentlanes-tmp")
     _remove(tmp)
     if src.is_symlink():
         os.symlink(os.readlink(src), tmp)
@@ -355,7 +355,7 @@ def _atomic_copy(src: Path, dst: Path) -> None:
 
 def _atomic_write(dst: Path, data: bytes, mode_from: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_name(f".{dst.name}.agentsnap-tmp")
+    tmp = dst.with_name(f".{dst.name}.agentlanes-tmp")
     tmp.write_bytes(data)
     if mode_from.exists():
         shutil.copymode(mode_from, tmp)

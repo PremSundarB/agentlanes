@@ -1,4 +1,4 @@
-"""Command line interface: ``agentsnap <command>``.
+"""Command line interface: ``agentlanes <command>``.
 
 Area owner: CLI (Prem).
 """
@@ -79,7 +79,7 @@ def cmd_list(store: Store, args) -> int:
         _print_json([_ws_dict(ws) for ws in wss])
         return EXIT_OK
     if not wss:
-        print("no workspaces (create one with `agentsnap new NAME`)")
+        print("no workspaces (create one with `agentlanes new NAME`)")
         return EXIT_OK
     width = max(len(ws.name) for ws in wss)
     for ws in wss:
@@ -175,7 +175,7 @@ def _print_merge(res) -> None:
     elif res.awaiting_approval:
         print(f"{name}: NOT merged, waiting for approval")
         print(f"  this workspace resolved earlier conflicts in: {', '.join(res.awaiting_approval)}")
-        print(f"  review with `agentsnap diff {name}`, then `agentsnap merge {name} --approve`")
+        print(f"  review with `agentlanes diff {name}`, then `agentlanes merge {name} --approve`")
     elif not res.check_passed:
         assert res.check is not None
         print(f"{name}: NOT merged, check failed (exit {res.check['returncode']}): {res.check['command']}")
@@ -224,9 +224,9 @@ def cmd_run(store: Store, args) -> int:
     ws = store.get(args.name)
     cmd = args.cmd[1:] if args.cmd and args.cmd[0] == "--" else args.cmd
     if not cmd:
-        print("usage: agentsnap run NAME -- COMMAND [ARGS...]", file=sys.stderr)
+        print("usage: agentlanes run NAME -- COMMAND [ARGS...]", file=sys.stderr)
         return EXIT_USAGE
-    env = {**os.environ, "AGENTSNAP_WORKSPACE": ws.name, "AGENTSNAP_REPO": str(store.repo)}
+    env = {**os.environ, "AGENTLANES_WORKSPACE": ws.name, "AGENTLANES_REPO": str(store.repo)}
     return subprocess.call(cmd, cwd=ws.tree, env=env)
 
 
@@ -299,11 +299,11 @@ def cmd_mcp(store: Store, args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="agentsnap",
+        prog="agentlanes",
         description="Run many coding agents on one repo: copy-on-write workspaces, "
         "conflict detection and safe merges.",
     )
-    p.add_argument("--version", action="version", version=f"agentsnap {__version__}")
+    p.add_argument("--version", action="version", version=f"agentlanes {__version__}")
     p.add_argument("-C", "--repo", type=Path, help="repo root (default: discovered from cwd)")
     sub = p.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
@@ -312,7 +312,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.set_defaults(fn=fn)
         return sp
 
-    add("init", cmd_init, "create the .agentsnap state directory")
+    add("init", cmd_init, "create the .agentlanes state directory")
 
     sp = add("new", cmd_new, "create workspace(s): a copy-on-write snapshot of the repo")
     sp.add_argument("names", nargs="+", metavar="NAME")
@@ -382,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.fn(store, args)
     except WorkspaceError as exc:
-        print(f"agentsnap: {exc}", file=sys.stderr)
+        print(f"agentlanes: {exc}", file=sys.stderr)
         return EXIT_USAGE
 
 

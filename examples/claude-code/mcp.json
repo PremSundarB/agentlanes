@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "agentsnap": {
-      "command": "agentsnap-mcp",
+    "agentlanes": {
+      "command": "agentlanes-mcp",
       "args": ["--repo", "."]
     }
   }

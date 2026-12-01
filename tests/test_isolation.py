@@ -9,8 +9,8 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from agentsnap.conflicts import check
-from agentsnap.merge import merge_workspace
+from agentlanes.conflicts import check
+from agentlanes.merge import merge_workspace
 
 from .conftest import read, write
 
@@ -60,7 +60,7 @@ def test_concurrent_merges_from_separate_processes(store, repo):
         write(ws.tree, "shared.txt", f"agent {i}\n")  # everyone adds the same new file
     procs = [
         subprocess.Popen(
-            [sys.executable, "-m", "agentsnap", "-C", str(repo), "merge", f"agent-{i}"],
+            [sys.executable, "-m", "agentlanes", "-C", str(repo), "merge", f"agent-{i}"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,

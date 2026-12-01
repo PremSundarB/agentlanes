@@ -1,11 +1,11 @@
-# Contributing to agentsnap
+# Contributing to agentlanes
 
 Thanks for helping. Issues, bug reports, docs fixes and code are all welcome.
 
 ## Set up
 
 ```bash
-git clone https://github.com/PremSundarB/agentsnap && cd agentsnap
+git clone https://github.com/PremSundarB/agentlanes && cd agentlanes
 python -m venv .venv && source .venv/bin/activate
 pip install -e '.[dev,mcp]'
 pytest                 # about 100 tests, a few seconds
@@ -32,12 +32,12 @@ CI runs the same checks on Linux and macOS with Python 3.10 and 3.13.
 
 | area | module | owner |
 |---|---|---|
-| snapshots | `src/agentsnap/snapshot.py` | Bhushan |
-| merge engine | `src/agentsnap/merge.py`, `journal.py` | Bhushan |
-| read/write tracking | `src/agentsnap/tracking.py` | Arvind |
-| conflict detection | `src/agentsnap/conflicts.py`, `symbols.py` | Arvind |
-| CLI | `src/agentsnap/cli.py` | Prem |
-| MCP server | `src/agentsnap/mcp_server.py` | Prem |
+| snapshots | `src/agentlanes/snapshot.py` | Bhushan |
+| merge engine | `src/agentlanes/merge.py`, `journal.py` | Bhushan |
+| read/write tracking | `src/agentlanes/tracking.py` | Arvind |
+| conflict detection | `src/agentlanes/conflicts.py`, `symbols.py` | Arvind |
+| CLI | `src/agentlanes/cli.py` | Prem |
+| MCP server | `src/agentlanes/mcp_server.py` | Prem |
 
 Owners review changes in their area, but anyone can work anywhere.
 `docs/design.md` explains the concurrency model. Please read it before

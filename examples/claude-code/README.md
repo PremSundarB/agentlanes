@@ -1,6 +1,6 @@
-# Using agentsnap with Claude Code
+# Using agentlanes with Claude Code
 
-There are two ways to use agentsnap with Claude Code. You can use both.
+There are two ways to use agentlanes with Claude Code. You can use both.
 
 ## 1. As an MCP server (the agent manages its own workspace)
 
@@ -8,7 +8,7 @@ Register the server once per repo:
 
 ```bash
 pip install -e '.[mcp]'   # from a clone of this repo
-claude mcp add agentsnap -- agentsnap-mcp --repo "$(pwd)"
+claude mcp add agentlanes -- agentlanes-mcp --repo "$(pwd)"
 ```
 
 Or commit [`mcp.json`](mcp.json) to the repo as `.mcp.json`.
@@ -45,15 +45,15 @@ them, reports conflicts and merges:
 
 Each workspace has its own private git repository, so the agent can run
 `git status`, `git diff` and even `git commit` there without affecting your
-repo. Those commits are not merged. agentsnap merges the agent's *files*, and
+repo. Those commits are not merged. agentlanes merges the agent's *files*, and
 `merge --commit` records them in your repo's history.
 
 ## Tracking reads with a hook
 
 Conflicts on *writes* are found automatically. To also get warnings when an
 agent made decisions based on a file that another agent has since changed,
-agentsnap needs to know what the agent read. Add the `PostToolUse` hook in
+agentlanes needs to know what the agent read. Add the `PostToolUse` hook in
 [`settings.json`](settings.json) to `.claude/settings.json`. It pipes every
-`Read` tool call to `agentsnap record-read`, which logs the file if it is
+`Read` tool call to `agentlanes record-read`, which logs the file if it is
 inside a workspace and ignores everything else. The hook never fails the
 tool call.

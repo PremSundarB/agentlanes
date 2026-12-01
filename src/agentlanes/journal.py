@@ -7,8 +7,8 @@ permission error, the process is killed), the repo must not be left
 half-merged. Before touching the repo we:
 
 1. copy every file the merge will overwrite or delete into
-   ``.agentsnap/txn/backup/``;
-2. write ``.agentsnap/txn/journal.json`` listing every path in the order it
+   ``.agentlanes/txn/backup/``;
+2. write ``.agentlanes/txn/journal.json`` listing every path in the order it
    will be applied. Its presence means "a merge is in progress".
 
 On success the whole ``txn/`` directory is removed. On an exception we roll

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Renamed the project from `agentsnap` to `agentlanes`: that name was taken
+  on PyPI by an unrelated project. The package, the `agentlanes` and
+  `agentlanes-mcp` commands, the `.agentlanes` state directory and the
+  `AGENTLANES_*` environment variables all follow the new name. Nothing had
+  been published under the old name.
+
 ### Fixed
 - A second agent's edit could be merged over the first's (silently losing
   the first) when both wrote same-length text in the same clock tick: equal
@@ -24,7 +31,7 @@ First version.
   (btrfs/XFS), with `cp -a` and portable-copy fallbacks.
 - Change tracking with `lstat` signatures plus content-hash confirmation.
 - Read tracking through the MCP server and a Claude Code hook helper
-  (`agentsnap record-read`).
+  (`agentlanes record-read`).
 - Conflict detection: write-write, stale-write, stale-read and read-write,
   with function-level detail for Python.
 - All-or-nothing merges under a cross-process lock, with `human`, `merge3`,
@@ -42,5 +49,5 @@ First version.
 - Undo journal: a merge that fails or crashes half-way is rolled back (on
   the spot, or by the next process that takes the lock). Type changes
   (directory ↔ file) are checked before anything is written.
-- `agentsnap` CLI and `agentsnap-mcp` MCP server (MCP SDK 1.x and 2.x).
+- `agentlanes` CLI and `agentlanes-mcp` MCP server (MCP SDK 1.x and 2.x).
 - Benchmarks, demo script, Claude Code integration examples, CI for macOS and Linux.

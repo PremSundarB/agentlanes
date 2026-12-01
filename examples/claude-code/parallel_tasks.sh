@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Run several headless Claude Code agents on one repo, each in its own
-# agentsnap workspace, then check for conflicts and merge.
+# agentlanes workspace, then check for conflicts and merge.
 #
 #   cd your-repo
 #   path/to/parallel_tasks.sh "fix-typos:Fix spelling mistakes in the docs" \
 #                             "add-tests:Add unit tests for src/util.py"
 #
-# Each argument is NAME:PROMPT. Requires `claude` and `agentsnap` on PATH.
+# Each argument is NAME:PROMPT. Requires `claude` and `agentlanes` on PATH.
 set -euo pipefail
 
 [ $# -gt 0 ] || { sed -n '2,10p' "$0"; exit 2; }
@@ -16,24 +16,24 @@ names=()
 for spec in "$@"; do
   name=${spec%%:*}
   prompt=${spec#*:}
-  agentsnap new -q "$name" >/dev/null
+  agentlanes new -q "$name" >/dev/null
   names+=("$name")
   # Each agent runs with its working directory set to its own snapshot.
-  agentsnap run "$name" -- claude -p "$prompt" --permission-mode acceptEdits \
-    > ".agentsnap/workspaces/$name/agent.log" 2>&1 &
+  agentlanes run "$name" -- claude -p "$prompt" --permission-mode acceptEdits \
+    > ".agentlanes/workspaces/$name/agent.log" 2>&1 &
   pids+=($!)
   echo "started $name (pid $!)"
 done
 
 for pid in "${pids[@]}"; do wait "$pid" || true; done
 echo
-agentsnap list
+agentlanes list
 echo
-agentsnap conflicts || true
+agentlanes conflicts || true
 echo
 # Merge in the order given; fall back to a line-level merge on overlaps.
-agentsnap merge --policy merge3 "${names[@]}" || {
+agentlanes merge --policy merge3 "${names[@]}" || {
   echo
-  echo "Some workspaces did not merge. Inspect with 'agentsnap diff NAME', then either"
-  echo "'agentsnap merge --policy rerun NAME' and re-run that agent, or merge by hand."
+  echo "Some workspaces did not merge. Inspect with 'agentlanes diff NAME', then either"
+  echo "'agentlanes merge --policy rerun NAME' and re-run that agent, or merge by hand."
 }

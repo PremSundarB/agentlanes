@@ -16,13 +16,10 @@ The schedule follows the work plan in the October 9 proposal deck
 
 1. **Publish the repo.** Create the GitHub repo, push, and replace `OWNER` in
    the README badge and links. Check that CI is green on both OSes.
-2. **Pick a package name, then do the first PyPI release (0.1.0).** ⚠️ The
-   name `agentsnap` is **already taken on PyPI** by an unrelated project
-   ("Deterministic snapshot testing harness for AI agents", checked
-   2026-11-05). Names that were free on that date: `agentlanes`, `agentcow`,
-   `agent-snap`, `agentshard`, `snapmerge`. Renaming is mechanical: the package
-   directory, `name` and scripts in `pyproject.toml`, the `.agentsnap` state
-   directory, and docs. Then add the repo as a trusted publisher on PyPI and
+2. **First PyPI release (0.1.0).** ✅ The project was renamed from `agentsnap`
+   to `agentlanes` on Dec 1 (the old name was taken on PyPI by an unrelated
+   project; `agentlanes` was free on that date). Still to do: register the
+   name, add the repo as a trusted publisher on PyPI and
    `git tag v0.1.0 && git push --tags` (see `.github/workflows/release.yml`).
 3. **Try it with real agents.** Run `examples/claude-code/parallel_tasks.sh` on
    a real project with 3 to 5 Claude Code agents. Record what breaks and file issues.

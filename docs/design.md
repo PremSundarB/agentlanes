@@ -1,6 +1,6 @@
 # Design
 
-This document explains how agentsnap works and why it is built this way. It is
+This document explains how agentlanes works and why it is built this way. It is
 written for contributors and for anyone reviewing the project.
 
 ## Goals and non-goals
@@ -15,7 +15,7 @@ written for contributors and for anyone reviewing the project.
 **Non-goals (for now)**
 
 - Distributed or multi-machine coordination.
-- Replacing git. agentsnap sits *below* git: it manages working files, and
+- Replacing git. agentlanes sits *below* git: it manages working files, and
   can optionally `git commit` what it merges.
 - Real-time collaboration inside one file.
 
@@ -23,7 +23,7 @@ written for contributors and for anyone reviewing the project.
 
 We borrow the model databases use for transactions that rarely conflict:
 
-| database | agentsnap |
+| database | agentlanes |
 |---|---|
 | transaction | one agent's task |
 | snapshot isolation | a copy-on-write snapshot of the repo per agent |
@@ -34,12 +34,12 @@ We borrow the model databases use for transactions that rarely conflict:
 
 Agents never block each other while they work. All coordination happens at
 merge time, which is short and is serialised with a file lock (`flock`) on
-`.agentsnap/lock`. Because the lock is a kernel lock, it is released if a
+`.agentlanes/lock`. Because the lock is a kernel lock, it is released if a
 merging process crashes.
 
 ## Snapshots
 
-A workspace lives in `<repo>/.agentsnap/workspaces/<name>/`:
+A workspace lives in `<repo>/.agentlanes/workspaces/<name>/`:
 
 ```
 meta.json     method, timestamps, merge history
@@ -50,7 +50,7 @@ attempts/N/   earlier trees kept by `refresh` / the rerun policy
 ```
 
 The state lives *inside* the repo for one reason: copy-on-write clones only
-work within a single volume. `.agentsnap/.gitignore` contains `*`, so git
+work within a single volume. `.agentlanes/.gitignore` contains `*`, so git
 never sees it.
 
 **Why two copies (`base/` and `tree/`)?** `tree/` is what the agent edits.
@@ -58,7 +58,7 @@ never sees it.
 `base/` costs only directory metadata. It gives us three things:
 
 1. *Exact change detection* without storing hashes up front (see below).
-2. *Real diffs* (`agentsnap diff`), even after the repo has moved on.
+2. *Real diffs* (`agentlanes diff`), even after the repo has moved on.
 3. *Three-way merges*: `git merge-file repo base tree` needs the base text.
 
 `tree/` is snapshotted from the repo first, and `base/` is cloned from `tree/`
@@ -82,7 +82,7 @@ output is removed and the next method is tried. A method that failed on a
 device is not retried there for the rest of the process. The destination is checked
 up front, so cleanup can never delete something that existed before.
 
-`.agentsnap` is never snapshotted. Everything else is, *including* build
+`.agentlanes` is never snapshotted. Everything else is, *including* build
 caches such as `node_modules`. That is how agents avoid reinstalling
 dependencies. Those caches are, however, excluded from change tracking and are
 never merged back (`DEFAULT_IGNORES`).
@@ -105,7 +105,7 @@ So every workspace gets a private git repository (`Store._private_git`):
 
 The agent can use git normally, including committing. Its commits stay in the
 workspace: `.git` is ignored by change tracking and never merged. What
-agentsnap merges is the *files*. `merge --commit` can record them in the main
+agentlanes merges is the *files*. `merge --commit` can record them in the main
 repo.
 
 ## Tracking changes (writes)
@@ -139,7 +139,7 @@ the same file.
 Reads are therefore reported, through either:
 
 - the MCP server's `read_file` tool (records automatically) or `record_reads`;
-- `agentsnap record-read`, which accepts a Claude Code hook payload on stdin.
+- `agentlanes record-read`, which accepts a Claude Code hook payload on stdin.
   A `PostToolUse` hook on `Read` gives full read tracking with no change to
   the agent's behaviour.
 
@@ -199,7 +199,7 @@ Tree-sitter would extend this to other languages.
 
 **Undo journal (crash safety).** Writing many files is not atomic, and a disk
 can fill up or a process can be killed half-way. `journal.py` first copies
-every repo file the merge will overwrite or delete into `.agentsnap/txn/backup/`,
+every repo file the merge will overwrite or delete into `.agentlanes/txn/backup/`,
 then writes `txn/journal.json` listing the paths in apply order. Once that file
 exists, the merge counts as in progress. If applying raises, the journal is
 replayed backwards immediately. If the process dies, the next process to take
@@ -226,7 +226,7 @@ same lock, so a snapshot never captures a half-merged repo.
 "an agent resolves it and a person approves." `rerun` records the conflicted
 paths in the workspace's `needs_approval`. Once the agent has redone its work,
 the next merge stops with `awaiting_approval` until a person runs
-`agentsnap merge NAME --approve` (after `agentsnap diff NAME`). The MCP
+`agentlanes merge NAME --approve` (after `agentlanes diff NAME`). The MCP
 `merge_workspace` tool has no `approve` parameter, so an agent cannot approve
 itself. A merge that writes nothing does not clear the flag.
 
@@ -234,7 +234,7 @@ itself. A merge that writes nothing does not clear the flag.
 edits that break each other: agent A renames `add()` to `plus()` while agent B
 adds a new caller of `add()`. With `--check CMD` or `merge_check` in the
 config, the merge (still under the lock) clones the repo into
-`.agentsnap/scratch/`, applies the planned writes there, and runs `CMD` in it.
+`.agentlanes/scratch/`, applies the planned writes there, and runs `CMD` in it.
 Only exit code 0 lets the real merge proceed. The scratch copy has no `.git`.
 Its output tail is returned to the caller, so an agent can fix the problem.
 Holding the lock while the check runs keeps merges serialisable: the check

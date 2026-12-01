@@ -1,6 +1,6 @@
 import pytest
 
-from agentsnap.workspace import Store, WorkspaceError, find_repo
+from agentlanes.workspace import Store, WorkspaceError, find_repo
 
 from .conftest import contents, read, write
 
@@ -8,19 +8,19 @@ from .conftest import contents, read, write
 def test_create_workspace(store, repo):
     ws = store.create("agent-1")
     assert ws.tree.is_dir() and ws.base_dir.is_dir()
-    assert ws.tree == repo / ".agentsnap" / "workspaces" / "agent-1" / "tree"
+    assert ws.tree == repo / ".agentlanes" / "workspaces" / "agent-1" / "tree"
     assert read(ws.tree, "src/app.py") == read(repo, "src/app.py")
     assert contents(ws.base_dir) == contents(repo) == contents(ws.tree)
     assert not ws.changes()
     # state dir hides itself from git
-    assert read(repo, ".agentsnap/.gitignore").strip().endswith("*")
+    assert read(repo, ".agentlanes/.gitignore").strip().endswith("*")
 
 
 def test_snapshot_excludes_state_dir(git_repo):
     store = Store(git_repo)
     store.create("a")
     ws = store.create("b")
-    assert not (ws.tree / ".agentsnap").exists()
+    assert not (ws.tree / ".agentlanes").exists()
     assert not (ws.base_dir / ".git").exists()  # base/ never needs git
 
 
@@ -81,7 +81,7 @@ def test_duplicate_name(store):
 
 
 def test_failed_create_leaves_nothing_behind(store, monkeypatch):
-    import agentsnap.workspace as wsmod
+    import agentlanes.workspace as wsmod
 
     def boom(*a, **k):
         raise OSError("disk full")
@@ -130,7 +130,7 @@ def test_refresh_keeps_old_attempt(store, repo):
 
 
 def test_config_extra_ignore(repo):
-    write(repo, ".agentsnap/config.json", '{"extra_ignore": ["generated"]}')
+    write(repo, ".agentlanes/config.json", '{"extra_ignore": ["generated"]}')
     write(repo, "generated/out.txt", "x\n")
     store = Store(repo)
     ws = store.create("a")

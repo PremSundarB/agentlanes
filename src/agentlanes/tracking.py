@@ -14,7 +14,7 @@ its nanosecond mtime is not detected.
 
 Reads cannot be seen from file contents, so they are recorded explicitly:
 the MCP server logs every file an agent reads through it, and the
-``agentsnap record-read`` command can be wired into an agent's hooks
+``agentlanes record-read`` command can be wired into an agent's hooks
 (for example a Claude Code ``PostToolUse`` hook on the ``Read`` tool).
 """
 
@@ -37,7 +37,7 @@ DEFAULT_IGNORES: frozenset[str] = frozenset(
         ".git",
         ".hg",
         ".svn",
-        ".agentsnap",
+        ".agentlanes",
         "__pycache__",
         ".venv",
         "venv",

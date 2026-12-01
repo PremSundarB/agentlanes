@@ -1,5 +1,5 @@
 # Publish to PyPI when a version tag (v*) is pushed.
-# One-time setup: add this repo as a "trusted publisher" for the agentsnap
+# One-time setup: add this repo as a "trusted publisher" for the agentlanes
 # project on pypi.org (no API token needed).
 name: Release
 
