@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.1.1] - 2026-12-02
+
 ### Fixed
 - `merge --check` now puts the merged scratch copy (and its `src/`) first on
   `PYTHONPATH` when running the check command. With an editable install

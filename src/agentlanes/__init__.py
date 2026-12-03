@@ -9,7 +9,7 @@ Three parts, mirroring the project proposal:
 :mod:`agentlanes.cli` and :mod:`agentlanes.mcp_server` expose them to people and agents.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .conflicts import Conflict, Report, check
 from .merge import MergeResult, Policy, merge_workspace
