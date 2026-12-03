@@ -18,8 +18,10 @@ The schedule follows the work plan in the October 9 proposal deck
    the README badge and links. Check that CI is green on both OSes.
 2. **First PyPI release (0.1.0).** ✅ The project was renamed from `agentsnap`
    to `agentlanes` on Dec 1 (the old name was taken on PyPI by an unrelated
-   project; `agentlanes` was free on that date). Still to do: register the
-   name, add the repo as a trusted publisher on PyPI and
+   project; `agentlanes` was free on that date). PyPI then refused to register
+   `agentlanes` as too close to the unrelated `agentlane` package, so the
+   distribution is named `coworktree` (pending trusted publisher set up
+   2026-12-02); the repo, command and package stay `agentlanes`. Still to do:
    `git tag v0.1.0 && git push --tags` (see `.github/workflows/release.yml`).
 3. **Try it with real agents.** Run `examples/claude-code/parallel_tasks.sh` on
    a real project with 3 to 5 Claude Code agents. Record what breaks and file issues.

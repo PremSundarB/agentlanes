@@ -1,6 +1,6 @@
 # Publish to PyPI when a version tag (v*) is pushed.
-# One-time setup: add this repo as a "trusted publisher" for the agentlanes
-# project on pypi.org (no API token needed).
+# One-time setup: add this repo as a "trusted publisher" for the coworktree
+# project on pypi.org (no API token needed). Done 2026-12-02 (pending publisher).
 name: Release
 
 on:

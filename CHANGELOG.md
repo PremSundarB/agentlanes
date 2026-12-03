@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
   `agentlanes-mcp` commands, the `.agentlanes` state directory and the
   `AGENTLANES_*` environment variables all follow the new name. Nothing had
   been published under the old name.
+- The PyPI distribution is named `coworktree` (`pip install coworktree`):
+  PyPI refused `agentlanes` as too close to the unrelated `agentlane`
+  package. Only the install name differs; the command, the Python package
+  and everything else stay `agentlanes`.
 
 ### Fixed
 - A second agent's edit could be merged over the first's (silently losing

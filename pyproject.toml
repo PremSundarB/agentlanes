@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentlanes"
+name = "coworktree"
 dynamic = ["version"]
 description = "Run many coding agents on one repo: copy-on-write workspaces, conflict detection and safe merges."
 readme = "README.md"
