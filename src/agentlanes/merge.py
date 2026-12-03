@@ -210,7 +210,21 @@ def _run_check(store: Store, ws: Workspace, plan: list[_Write], command: str, ti
         create_snapshot(store.repo, scratch, exclude=SNAPSHOT_EXCLUDES, method=ws.method)
         for w in _ordered(plan):
             _write_into(scratch, ws, w)
-        env = {**os.environ, "AGENTLANES_CHECK": "1", "AGENTLANES_WORKSPACE": ws.name}
+        # The merged copy goes first on Python's import path. With an editable
+        # install (pip install -e), imports inside the check would otherwise
+        # resolve through site-packages back to the repo's pre-merge code, so
+        # the check would not be testing the merged result.
+        pypath = [str(scratch)]
+        if (scratch / "src").is_dir():
+            pypath.insert(0, str(scratch / "src"))
+        if os.environ.get("PYTHONPATH"):
+            pypath.append(os.environ["PYTHONPATH"])
+        env = {
+            **os.environ,
+            "AGENTLANES_CHECK": "1",
+            "AGENTLANES_WORKSPACE": ws.name,
+            "PYTHONPATH": os.pathsep.join(pypath),
+        }
         try:
             proc = subprocess.run(
                 command,
