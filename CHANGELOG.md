@@ -6,7 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+- `merge --check` now puts the merged scratch copy (and its `src/`) first on
+  `PYTHONPATH` when running the check command. With an editable install
+  (`pip install -e`), imports inside the check resolved through site-packages
+  back to the repo's pre-merge code, so the check was not testing the merged
+  result: a consistent code-plus-test change could be refused, and a breaking
+  one could pass. Found by running real Claude Code agents on this repo.
 
 ## [0.1.0] - 2026-12-02
 

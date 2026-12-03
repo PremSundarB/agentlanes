@@ -278,6 +278,24 @@ def test_check_sees_merged_result_not_just_workspace(store, repo):
     assert not (repo / "src/use.py").exists()
 
 
+def test_check_imports_merged_code_not_installed_copy(store, repo, tmp_path, monkeypatch):
+    """With an editable install (pip install -e), imports inside the check
+    resolve through site-packages back to the repo's pre-merge code, so the
+    check would not test the merged result. The scratch copy (and its src/)
+    must come first on PYTHONPATH. Simulated with a stale copy on PYTHONPATH."""
+    stale = tmp_path / "stale"
+    stale.mkdir()
+    (stale / "util.py").write_text("def add(a, b):\n    return 'stale'\n")
+    monkeypatch.setenv("PYTHONPATH", str(stale))
+    ws = store.create("a")
+    write(ws.tree, "src/util.py", "def add(a, b):\n    return a + b + 0\n")
+    check = f"{shlex.quote(sys.executable)} -c " + shlex.quote(
+        "import util; assert util.add(1, 2) == 3, f'imported {util.__file__}'"
+    )
+    res = merge_workspace(store, "a", check=check)
+    assert res.merged, res.check["output"]
+
+
 def test_check_from_config_and_timeout(repo):
     from agentlanes.workspace import Store
 
