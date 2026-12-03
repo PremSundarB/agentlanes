@@ -90,6 +90,12 @@ Or drive it from the shell: `agentlanes run fix-login -- claude -p "fix the logi
 ## Try it
 
 ```bash
+pip install 'coworktree[mcp]'   # the PyPI name differs; the command is agentlanes
+```
+
+Or from source:
+
+```bash
 git clone https://github.com/PremSundarB/agentlanes && cd agentlanes
 pip install -e '.[mcp]'
 ./examples/demo.sh

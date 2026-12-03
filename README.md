@@ -78,8 +78,10 @@ applies the database answer, optimistic concurrency control, to agent workspaces
 
 ## Install
 
-> **Not on PyPI yet.** Note: the PyPI package called `agentlanes` is an
-> unrelated project, so do not `pip install agentlanes`. Install from source:
+> **Not on PyPI yet.** When 0.1.0 is released it will install with
+> `pip install coworktree` (PyPI blocked the name `agentlanes` as too close
+> to an unrelated package, so the distribution is named `coworktree`; the
+> command is still `agentlanes`). Until then, install from source:
 
 ```bash
 git clone https://github.com/PremSundarB/agentlanes && cd agentlanes
