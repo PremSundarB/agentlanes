@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.1.0] - 2026-12-02
+
+First release.
+
 ### Changed
 - Renamed the project from `agentsnap` to `agentlanes`: that name was taken
   on PyPI by an unrelated project. The package, the `agentlanes` and
@@ -25,10 +31,6 @@ All notable changes to this project are documented here. The format follows
 - An edit that kept a file's size and landed in the same clock tick as the
   snapshot could go unnoticed. Such "racy" files are now re-checked by
   content, as git does.
-
-## [0.1.0] - 2026-11-05
-
-First version.
 
 ### Added
 - Copy-on-write workspaces: APFS `clonefile` on macOS, reflinks on Linux

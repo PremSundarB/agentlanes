@@ -78,10 +78,15 @@ applies the database answer, optimistic concurrency control, to agent workspaces
 
 ## Install
 
-> **Not on PyPI yet.** When 0.1.0 is released it will install with
-> `pip install coworktree` (PyPI blocked the name `agentlanes` as too close
-> to an unrelated package, so the distribution is named `coworktree`; the
-> command is still `agentlanes`). Until then, install from source:
+```bash
+pip install coworktree          # CLI only, no dependencies
+pip install 'coworktree[mcp]'   # plus the MCP server for Claude Code / Cursor / Codex
+```
+
+> The PyPI distribution is named `coworktree` (PyPI blocked `agentlanes` as
+> too close to an unrelated package); the command is still `agentlanes`.
+
+Or from source:
 
 ```bash
 git clone https://github.com/PremSundarB/agentlanes && cd agentlanes
