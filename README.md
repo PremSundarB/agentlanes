@@ -10,7 +10,7 @@ anything is merged, and merges clean work back automatically.
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 > Status: alpha (v0.1). This is a course project for Open Source Software, Fall 2026,
-> by Bhushan, Arvind and Prem. See the [proposal](docs/proposal/).
+> by Bhushan Golani, Arvind Yogesh Suresh Babu and Prem Sundar Balamuthiah. See the [proposal](docs/proposal/).
 
 ---
 
